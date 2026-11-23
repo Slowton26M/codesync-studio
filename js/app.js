@@ -256,7 +256,6 @@ class CodeSyncApp {
         }
         this._renderFileTabs();
         this._syncEditorToActiveFile();
-        this._renderAllChatMessages(state.chat);
       },
       onRemoteCodeChange: (pkt) => {
         if (pkt.type === 'STDIN_EDIT') {
@@ -296,9 +295,6 @@ class CodeSyncApp {
             }
           }
         }
-      },
-      onChatMessage: (msg) => {
-        this._appendChatMessage(msg);
       },
       onRemoteExecution: (execResult, fileId) => {
         const targetId = fileId || execResult?.fileId;
@@ -342,6 +338,12 @@ class CodeSyncApp {
     // Sync per-tab isolated Stdin & Compiler Output
     const termBadge = document.getElementById('terminal-active-file-badge');
     if (termBadge) termBadge.textContent = file.name;
+
+    const baseName = (file.name || 'main').replace(/\.[^/.]+$/, '') || 'main';
+    const stdinTabName = document.getElementById('stdin-tab-filename');
+    if (stdinTabName) stdinTabName.textContent = `${baseName}.inp`;
+    const stdoutTabName = document.getElementById('stdout-tab-filename');
+    if (stdoutTabName) stdoutTabName.textContent = `${baseName}.out`;
 
     const stdinEl = document.getElementById('stdin-input');
     if (stdinEl && document.activeElement !== stdinEl) {
@@ -535,7 +537,6 @@ class CodeSyncApp {
     this.collab.updateFilesList(updatedFiles, this.activeFileId);
     this._renderFileTabs();
     this._syncEditorToActiveFile();
-    this.collab.sendChatMessage(`${this.currentUser.name} created ${newFile.name}`, true);
   }
 
   _renameFileTab(fileId, newNameRaw) {
@@ -565,14 +566,12 @@ class CodeSyncApp {
     this._renderFileTabs();
     this._syncEditorToActiveFile();
     if (oldName !== newName) {
-      this.collab.sendChatMessage(`${this.currentUser.name} renamed ${oldName} → ${newName}`, true);
       this.showToast(`Renamed tab to ${newName}`);
     }
   }
 
   _deleteFileTab(fileId) {
     if (this.collab.state.files.length <= 1) return;
-    const target = this.collab.state.files.find(f => f.id === fileId);
     const remaining = this.collab.state.files.filter(f => f.id !== fileId);
     if (this.activeFileId === fileId) {
       this.activeFileId = remaining[0].id;
@@ -580,9 +579,6 @@ class CodeSyncApp {
     this.collab.updateFilesList(remaining, this.activeFileId);
     this._renderFileTabs();
     this._syncEditorToActiveFile();
-    if (target) {
-      this.collab.sendChatMessage(`${this.currentUser.name} removed ${target.name}`, true);
-    }
   }
 
   _renderRemoteCursorsInEditor() {
@@ -780,10 +776,6 @@ class CodeSyncApp {
 
     if (this.collab) {
       this.collab.updateLocalUser({ role });
-      this.collab.sendChatMessage(
-        `${this.currentUser.name} switched to ${role === 'observer' ? 'Observer (Read-Only)' : 'Editor'} mode`,
-        true
-      );
     }
     this._renderFileTabs();
   }
@@ -844,39 +836,6 @@ class CodeSyncApp {
     stderrEl.textContent = res.stderr || '';
     metricsEl.textContent = `${res.timeMs} ms  •  ${(res.memoryKB / 1024).toFixed(2)} MB  •  ${res.engine}`;
     metaFooter.textContent = `Executed ${res.fileName} by ${res.triggeredBy}${isRemote ? ' (synced from peer)' : ''} at ${new Date(res.timestamp).toLocaleTimeString()}`;
-  }
-
-  _renderAllChatMessages(messages) {
-    const container = document.getElementById('chat-messages');
-    container.innerHTML = '';
-    messages.forEach(m => this._appendChatMessage(m));
-  }
-
-  _appendChatMessage(msg) {
-    const container = document.getElementById('chat-messages');
-    if (!container) return;
-
-    const div = document.createElement('div');
-    if (msg.isSystem) {
-      div.className = 'chat-msg system';
-      div.textContent = msg.text;
-    } else {
-      const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      div.className = 'chat-msg';
-      div.innerHTML = `
-        <div class="chat-msg-header">
-          <span class="chat-sender" style="color:${msg.senderColor}">
-            <span style="width:7px;height:7px;border-radius:50%;background:${msg.senderColor};display:inline-block"></span>
-            ${this._escapeHtml(msg.senderName)}
-          </span>
-          <span class="chat-time">${timeStr}</span>
-        </div>
-        <div class="chat-text">${this._escapeHtml(msg.text)}</div>
-      `;
-    }
-
-    container.appendChild(div);
-    container.scrollTop = container.scrollHeight;
   }
 
   /* ============================================================================
@@ -988,10 +947,6 @@ class CodeSyncApp {
         bg: this.currentUser.bg,
         authProvider: this.currentUser.authProvider
       });
-      this.collab.sendChatMessage(
-        `${this.currentUser.name} signed in via ${authProvider === 'google' ? 'Google' : 'pleaseAC Account'}`,
-        true
-      );
     }
 
     this.showToast(`Signed in as ${this.currentUser.name} (${this.currentUser.email})`);
@@ -999,7 +954,6 @@ class CodeSyncApp {
 
   signOut() {
     localStorage.removeItem('codesync_active_account_v1');
-    const prevName = this.currentUser.name;
     this.currentUser.authProvider = 'guest';
     this.currentUser.email = null;
     sessionStorage.setItem('codesync_tab_user', JSON.stringify(this.currentUser));
@@ -1012,7 +966,6 @@ class CodeSyncApp {
         authProvider: 'guest',
         email: null
       });
-      this.collab.sendChatMessage(`${prevName} signed out to Guest mode`, true);
     }
 
     this.showToast('Signed out. You are now browsing as Guest.');
@@ -1410,23 +1363,6 @@ class CodeSyncApp {
       this._resetConsoleUI(activeFile?.name || '');
     });
 
-    document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
-      const sb = document.getElementById('collab-sidebar');
-      const sbResizer = document.getElementById('resizer-sidebar');
-      const collapsed = sb.classList.toggle('collapsed');
-      if (sbResizer) sbResizer.classList.toggle('hidden', collapsed);
-      setTimeout(() => this.editor?.layout(), 60);
-    });
-
-    document.getElementById('chat-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
-      if (!text || !this.collab) return;
-      this.collab.sendChatMessage(text, false);
-      input.value = '';
-    });
-
     this._bindStudyModeEvents();
   }
 
@@ -1435,35 +1371,31 @@ class CodeSyncApp {
    * ============================================================================ */
 
   _initResizablePanes() {
-    const terminalEl = document.getElementById('terminal-drawer');
     const stdinEl = document.getElementById('stdin-pane');
     const sidebarEl = document.getElementById('collab-sidebar');
     const peersSectionEl = document.getElementById('collab-peers-section');
 
-    const resizerTerminal = document.getElementById('resizer-terminal');
     const resizerStdin = document.getElementById('resizer-stdin');
+    const resizerTerminal = document.getElementById('resizer-terminal');
     const resizerSidebar = document.getElementById('resizer-sidebar');
-    const resizerCollabChat = document.getElementById('resizer-collab-chat');
 
     const saveSizes = () => {
       try {
-        localStorage.setItem('codesync_layout_sizes_v1', JSON.stringify({
-          terminalHeight: terminalEl ? terminalEl.offsetHeight : 250,
-          stdinWidth: stdinEl ? stdinEl.offsetWidth : 280,
-          sidebarWidth: sidebarEl ? sidebarEl.offsetWidth : 320,
-          peersHeight: peersSectionEl ? peersSectionEl.offsetHeight : 220
+        localStorage.setItem('codesync_layout_sizes_v2', JSON.stringify({
+          stdinHeight: stdinEl ? stdinEl.offsetHeight : 210,
+          sidebarWidth: sidebarEl ? sidebarEl.offsetWidth : 400,
+          peersHeight: peersSectionEl ? peersSectionEl.offsetHeight : 175
         }));
       } catch (_) {}
     };
 
     // Restore saved layout sizes
     try {
-      const saved = JSON.parse(localStorage.getItem('codesync_layout_sizes_v1'));
+      const saved = JSON.parse(localStorage.getItem('codesync_layout_sizes_v2'));
       if (saved) {
-        if (terminalEl && saved.terminalHeight >= 110) terminalEl.style.height = `${saved.terminalHeight}px`;
-        if (stdinEl && saved.stdinWidth >= 140) stdinEl.style.width = `${saved.stdinWidth}px`;
-        if (sidebarEl && saved.sidebarWidth >= 220) sidebarEl.style.width = `${saved.sidebarWidth}px`;
-        if (peersSectionEl && saved.peersHeight >= 90) peersSectionEl.style.height = `${saved.peersHeight}px`;
+        if (stdinEl && saved.stdinHeight >= 95) stdinEl.style.height = `${saved.stdinHeight}px`;
+        if (sidebarEl && saved.sidebarWidth >= 250) sidebarEl.style.width = `${saved.sidebarWidth}px`;
+        if (peersSectionEl && saved.peersHeight >= 85) peersSectionEl.style.height = `${saved.peersHeight}px`;
       }
     } catch (_) {}
 
@@ -1477,10 +1409,9 @@ class CodeSyncApp {
         const startX = startEvt.clientX;
         const startY = startEvt.clientY;
         const initialMetrics = {
-          terminalH: terminalEl ? terminalEl.offsetHeight : 250,
-          stdinW: stdinEl ? stdinEl.offsetWidth : 280,
-          sidebarW: sidebarEl ? sidebarEl.offsetWidth : 320,
-          peersH: peersSectionEl ? peersSectionEl.offsetHeight : 220
+          stdinH: stdinEl ? stdinEl.offsetHeight : 210,
+          sidebarW: sidebarEl ? sidebarEl.offsetWidth : 400,
+          peersH: peersSectionEl ? peersSectionEl.offsetHeight : 175
         };
 
         const onMouseMove = (moveEvt) => {
@@ -1504,38 +1435,30 @@ class CodeSyncApp {
       });
     };
 
-    // 1. Editor <-> Compiler Output & Stdin (Drag up/down)
+    // 1. Standard Input (top right) <-> Compiler Output (middle right) (Drag up/down)
+    attachDrag(resizerStdin, 'row', (_dx, dy, init) => {
+      if (!stdinEl || !sidebarEl) return;
+      const peersH = (peersSectionEl && !peersSectionEl.classList.contains('hidden')) ? peersSectionEl.offsetHeight : 0;
+      const maxH = Math.max(140, sidebarEl.offsetHeight - peersH - 150);
+      const nextH = Math.min(maxH, Math.max(95, init.stdinH + dy));
+      stdinEl.style.height = `${nextH}px`;
+    });
+
+    // 2. Compiler Output (middle right) <-> Room Collaborators (bottom right) (Drag up/down)
     attachDrag(resizerTerminal, 'row', (_dx, dy, init) => {
-      if (!terminalEl) return;
-      const splitContainer = document.getElementById('editor-console-split');
-      const maxH = splitContainer ? Math.max(180, splitContainer.offsetHeight - 150) : window.innerHeight * 0.7;
-      const nextH = Math.min(maxH, Math.max(110, init.terminalH - dy));
-      terminalEl.style.height = `${nextH}px`;
+      if (!peersSectionEl || !sidebarEl) return;
+      const stdinH = stdinEl ? stdinEl.offsetHeight : 210;
+      const maxH = Math.max(120, sidebarEl.offsetHeight - stdinH - 150);
+      const nextH = Math.min(maxH, Math.max(85, init.peersH - dy));
+      peersSectionEl.style.height = `${nextH}px`;
     });
 
-    // 2. Stdin <-> Stdout inside Compiler Console (Drag left/right)
-    attachDrag(resizerStdin, 'col', (dx, _dy, init) => {
-      if (!stdinEl) return;
-      const bodyEl = document.getElementById('terminal-body-grid');
-      const maxW = bodyEl ? Math.max(200, bodyEl.offsetWidth - 180) : 600;
-      const nextW = Math.min(maxW, Math.max(140, init.stdinW + dx));
-      stdinEl.style.width = `${nextW}px`;
-    });
-
-    // 3. Editor Column <-> Right Sidebar (Room Collaborators & Live Chat) (Drag left/right)
+    // 3. Editor Column (left) <-> Right Input/Output & Collaborators Column (Drag left/right)
     attachDrag(resizerSidebar, 'col', (dx, _dy, init) => {
       if (!sidebarEl) return;
-      const maxW = Math.max(260, Math.min(580, window.innerWidth - 360));
-      const nextW = Math.min(maxW, Math.max(220, init.sidebarW - dx));
+      const maxW = Math.max(300, Math.min(720, window.innerWidth - 340));
+      const nextW = Math.min(maxW, Math.max(250, init.sidebarW - dx));
       sidebarEl.style.width = `${nextW}px`;
-    });
-
-    // 4. Room Collaborators <-> Live Room Chat inside Sidebar (Drag up/down)
-    attachDrag(resizerCollabChat, 'row', (_dx, dy, init) => {
-      if (!peersSectionEl || !sidebarEl) return;
-      const maxH = Math.max(130, sidebarEl.offsetHeight - 170);
-      const nextH = Math.min(maxH, Math.max(90, init.peersH + dy));
-      peersSectionEl.style.height = `${nextH}px`;
     });
   }
 
@@ -1740,13 +1663,6 @@ class CodeSyncApp {
 
     this._renderStudyModeUI();
     this._broadcastStudyPresence();
-
-    if (this.collab) {
-      this.collab.sendChatMessage(
-        `☕ ${this.currentUser.name} completed 1 hour of Pomodoro work and started a 5-minute break!`,
-        true
-      );
-    }
   }
 
   _startPomodoroWorkPhase() {

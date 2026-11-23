@@ -163,19 +163,12 @@
           </svg>
           <span>Sign In</span>
         </button>
-
-        <button type="button" class="btn-icon-pill" id="btn-toggle-sidebar" title="Toggle Presence & Room Chat Sidebar">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-          </svg>
-          <span>Chat &amp; Peers</span>
-        </button>
       </div>
     </header>
 
-    <!-- Main Workspace Split -->
+    <!-- Main Workspace Split (Left: Full-Height Code Editor | Right: Code::Blocks-Style Stacked Input, Output & Collaborators) -->
     <main class="workspace-grid">
-      <!-- Editor + Terminal Column -->
+      <!-- Left / Center Editor Column -->
       <section class="editor-column">
         <!-- Multi-File Tabs Header -->
         <div class="tabs-header">
@@ -196,106 +189,83 @@
           </button>
         </div>
 
-        <!-- Monaco Editor + Live Remote Cursor Overlay + Resizable Bottom Compiler Console -->
+        <!-- Monaco Editor + Live Remote Cursor Overlay (Full Height) -->
         <div class="editor-console-split" id="editor-console-split">
           <div class="monaco-mount-wrap" id="monaco-mount-wrap">
             <div id="monaco-editor-container"></div>
             <div id="remote-cursor-overlay" class="remote-cursor-overlay"></div>
           </div>
-
-          <!-- Horizontal Drag Resizer (Editor <-> Compiler Console) -->
-          <div class="pane-resizer-h" id="resizer-terminal" title="Drag to resize Compiler Output & Stdin panel">
-            <div class="resizer-grip-h"></div>
-          </div>
-
-          <!-- Compiler Stdin / Stdout Terminal Drawer -->
-          <div class="terminal-drawer" id="terminal-drawer">
-            <div class="terminal-header">
-              <div class="terminal-title-cluster">
-                <div class="terminal-tab-title">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="4 17 10 11 4 5"></polyline>
-                    <line x1="12" y1="19" x2="20" y2="19"></line>
-                  </svg>
-                  <span>Compiler Output &amp; Stdin</span>
-                </div>
-                <span class="terminal-file-pill" id="terminal-active-file-badge">main.cpp</span>
-                <span class="exec-status-badge idle" id="exec-status-badge">Ready</span>
-                <div class="exec-metrics" id="exec-metrics"></div>
-              </div>
-
-              <div style="display:flex;align-items:center;gap:8px">
-                <button type="button" class="btn-icon-pill" id="btn-clear-console">Clear Output</button>
-              </div>
-            </div>
-
-            <div class="terminal-body-grid" id="terminal-body-grid">
-              <!-- Custom Standard Input (stdin) -->
-              <div class="stdin-pane" id="stdin-pane">
-                <div class="pane-sub-header">
-                  <span>Standard Input (stdin)</span>
-                  <span style="font-family:var(--font-mono);font-size:10px;color:var(--accent-primary)">Per-Tab Sync</span>
-                </div>
-                <textarea
-                  id="stdin-input"
-                  class="stdin-textarea"
-                  placeholder="Enter custom input for cin / input() / Scanner..."
-                  spellcheck="false"
-                >CodeSyncer</textarea>
-              </div>
-
-              <!-- Vertical Drag Resizer (Stdin <-> Stdout) -->
-              <div class="pane-resizer-v inner-resizer" id="resizer-stdin" title="Drag to resize Standard Input width">
-                <div class="resizer-grip-v"></div>
-              </div>
-
-              <!-- Standard Output & Compiler Diagnostics -->
-              <div class="stdout-pane" id="stdout-pane">
-                <pre id="stdout-output" class="output-pre">Click "Compile & Run" (or press Ctrl+Enter) to compile C++, Python, JavaScript, TypeScript, Java, Rust, Go, or C in real time.</pre>
-                <pre id="stderr-output" class="output-pre stderr"></pre>
-                <div id="output-meta-footer" class="output-meta-footer">Multi-language cloud compiler ready.</div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      <!-- Vertical Drag Resizer (Editor Column <-> Collaborators & Chat Sidebar) -->
-      <div class="pane-resizer-v" id="resizer-sidebar" title="Drag to resize Collaborators & Chat sidebar">
+      <!-- Vertical Drag Resizer (Editor Column <-> Right Input/Output & Collaborators Column) -->
+      <div class="pane-resizer-v" id="resizer-sidebar" title="Drag left/right to resize Input & Output column">
         <div class="resizer-grip-v"></div>
       </div>
 
-      <!-- Right Sidebar: Active Collaborators (with Colors & Roles) + Room Chat -->
+      <!-- Right Column: Code::Blocks-style Stacked Input (stdin), Compiler Output (stdout/stderr), and Room Collaborators -->
       <aside class="collab-sidebar" id="collab-sidebar">
+        <!-- Top Right Pane: Standard Input (stdin) like A.inp in Code::Blocks -->
+        <div class="stdin-pane" id="stdin-pane">
+          <div class="cb-pane-tabbar">
+            <div class="cb-pane-tab active">
+              <span class="cb-tab-dot inp"></span>
+              <span id="stdin-tab-filename">main.inp</span>
+              <span class="cb-tab-sub">Standard Input (stdin)</span>
+            </div>
+            <span class="per-tab-sync-tag">Per-Tab Sync</span>
+          </div>
+          <div class="stdin-body-wrap">
+            <textarea
+              id="stdin-input"
+              class="stdin-textarea"
+              placeholder="Enter custom input for cin / input() / Scanner..."
+              spellcheck="false"
+            >CodeSyncer</textarea>
+          </div>
+        </div>
+
+        <!-- Horizontal Drag Resizer (Standard Input <-> Compiler Output) -->
+        <div class="pane-resizer-h" id="resizer-stdin" title="Drag up/down to resize Standard Input vs Compiler Output">
+          <div class="resizer-grip-h"></div>
+        </div>
+
+        <!-- Middle/Bottom Right Pane: Compiler Output & Diagnostics like A.out / A.err in Code::Blocks -->
+        <div class="terminal-drawer" id="terminal-drawer">
+          <div class="cb-pane-tabbar">
+            <div class="cb-pane-tab active">
+              <span class="cb-tab-dot out"></span>
+              <span id="stdout-tab-filename">main.out</span>
+              <span class="cb-tab-sub">Compiler Output</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="terminal-file-pill" id="terminal-active-file-badge">main.cpp</span>
+              <span class="exec-status-badge idle" id="exec-status-badge">Ready</span>
+              <button type="button" class="btn-icon-pill btn-clear-compact" id="btn-clear-console" title="Clear compiler output">Clear</button>
+            </div>
+          </div>
+
+          <div class="exec-metrics-bar" id="exec-metrics"></div>
+
+          <div class="stdout-pane" id="stdout-pane">
+            <pre id="stdout-output" class="output-pre">Click "Compile & Run" (or press Ctrl+Enter) to compile C++, Python, JavaScript, TypeScript, Java, Rust, Go, or C in real time.</pre>
+            <pre id="stderr-output" class="output-pre stderr"></pre>
+            <div id="output-meta-footer" class="output-meta-footer">Multi-language cloud compiler ready.</div>
+          </div>
+        </div>
+
+        <!-- Horizontal Drag Resizer (Compiler Output <-> Room Collaborators) -->
+        <div class="pane-resizer-h sidebar-inner-resizer" id="resizer-terminal" title="Drag up/down to resize Compiler Output vs Room Collaborators">
+          <div class="resizer-grip-h"></div>
+        </div>
+
+        <!-- Bottom Right Pane: Active Room Collaborators -->
         <div class="sidebar-section" id="collab-peers-section">
           <div class="sidebar-heading">
             <span>Room Collaborators</span>
             <span id="participants-count" style="color:var(--accent-emerald)">1 Online</span>
           </div>
           <div class="participants-list" id="participants-list"></div>
-        </div>
-
-        <!-- Horizontal Drag Resizer (Room Collaborators <-> Live Room Chat) -->
-        <div class="pane-resizer-h sidebar-inner-resizer" id="resizer-collab-chat" title="Drag to resize Collaborators vs Chat height">
-          <div class="resizer-grip-h"></div>
-        </div>
-
-        <div class="chat-section" id="collab-chat-section">
-          <div class="sidebar-heading">
-            <span>Live Room Chat</span>
-            <span style="font-size:10.5px;text-transform:none;font-weight:500">Real-Time</span>
-          </div>
-          <div class="chat-messages" id="chat-messages"></div>
-          <form id="chat-form" class="chat-input-row">
-            <input
-              type="text"
-              id="chat-input"
-              class="chat-input"
-              placeholder="Message collaborators..."
-              autocomplete="off"
-            />
-            <button type="submit" class="btn-chat-send">Send</button>
-          </form>
         </div>
       </aside>
     </main>
