@@ -4,41 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>pleaseAC — Real-Time Collaborative IDE &amp; Multi-Language Compiler</title>
-  <meta name="description" content="Create collaborative coding rooms, edit and observe in real time with Google Docs-style colored cursors, and compile C++, Python, Java, Rust, Go, C, TypeScript & JavaScript." />
+  <meta name="description" content="UI/UX Pro Max preview for pleaseAC — Collaborative Competitive Programming IDE & Multi-Language Compiler." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header Navigation -->
+    <!-- Top Command Bar -->
     <header class="top-navbar">
-      <!-- Brand & Room Cluster -->
+      <!-- Brand & Active Room -->
       <div class="brand-cluster">
-        <div class="brand-logo" id="btn-room-settings" title="Room & Collaborator Settings">
-          <div class="brand-icon">&lt;/&gt;</div>
-          <div>
-            <div>please<span style="color:#818cf8;font-weight:700">AC</span></div>
+        <div class="brand-logo" id="btn-room-settings" role="button" tabindex="0" title="Room & Collaborator Settings">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
           </div>
+          <span>please<span class="brand-ac">AC</span></span>
         </div>
 
-        <div class="divider-v"></div>
+        <div class="divider-v" aria-hidden="true"></div>
 
-        <!-- Active Room Badge & Share Action -->
+        <!-- Room Badge & Actions -->
         <div class="room-pill-group">
           <span class="room-status-dot" title="Real-time P2P & Tab Sync Active"></span>
           <span class="room-label">Room</span>
           <span class="room-code-text" id="room-code-display">SYNC-0000</span>
           <button type="button" class="btn-icon-pill" id="btn-copy-room" title="Copy shareable room URL">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
             <span>Share</span>
           </button>
           <button type="button" class="btn-icon-pill" id="btn-change-room" title="Join or create another Room ID">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M15 3h6v6"></path>
               <path d="M10 14 21 3"></path>
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -48,18 +51,18 @@
         </div>
       </div>
 
-      <!-- Center Toolbar: Editing vs Observing Mode + Language + Compile & Run -->
+      <!-- Center Execution & Study Controls -->
       <div class="center-toolbar">
         <div class="mode-switcher" role="group" aria-label="Collaboration Role Mode">
           <button type="button" class="mode-btn active" data-role="editor" title="Full collaborative editing with colored cursor">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 20h9"></path>
               <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
             </svg>
             <span>Editing</span>
           </button>
-          <button type="button" class="mode-btn" data-role="observer" title="Read-only Observer mode (like Google Docs Viewing)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <button type="button" class="mode-btn" data-role="observer" title="Read-only Observer mode">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
               <circle cx="12" cy="12" r="3"></circle>
             </svg>
@@ -69,29 +72,33 @@
 
         <div class="lang-select-wrapper">
           <select id="language-select" class="lang-select" aria-label="Select Programming Language"></select>
-          <span class="lang-select-chevron">▼</span>
+          <span class="lang-select-chevron" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
         </div>
 
         <button type="button" class="btn-run" id="btn-compile-run" title="Compile and execute code (Ctrl + Enter)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <polygon points="5 3 19 12 5 21 5 3"></polygon>
           </svg>
           <span>Compile &amp; Run</span>
           <span class="kbd-hint">Ctrl+↵</span>
         </button>
 
-        <!-- Study Mode Header Widget (Normal Stopwatch & 60m/5m Pomodoro) -->
+        <!-- Study Mode Widget -->
         <div class="study-mode-wrapper" id="study-mode-wrapper">
-          <div class="study-pill" id="study-pill-trigger" title="Open Study Mode Controls (Normal Timer & 60m/5m Pomodoro)">
+          <div class="study-pill" id="study-pill-trigger" role="button" tabindex="0" title="Open Study Mode Controls (Normal Timer & 60m/5m Pomodoro)">
             <span class="study-dot" id="study-status-dot"></span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
             <span class="study-mode-badge" id="study-mode-label">Study</span>
             <span class="study-timer-text" id="study-timer-display">00:00:00</span>
           </div>
-          <button type="button" class="study-quick-btn" id="btn-study-quick-toggle" title="Start / Pause Study Timer">
+          <button type="button" class="study-quick-btn" id="btn-study-quick-toggle" aria-label="Start or Pause Study Timer" title="Start / Pause Study Timer">
             ▶
           </button>
 
@@ -100,48 +107,44 @@
             <div class="study-popover-header">
               <div>
                 <div class="study-popover-title">Study Mode</div>
-                <div class="study-popover-sub" id="study-phase-subtitle">Track working time or use 60m/5m Pomodoro</div>
+                <div class="study-popover-sub" id="study-phase-subtitle">Track working time or 60m/5m Pomodoro</div>
               </div>
               <button type="button" class="btn-modal-x" id="btn-close-study-popover" aria-label="Close">&times;</button>
             </div>
 
-            <!-- Mode Switcher: Normal vs Pomodoro (60m Work / 5m Break) -->
             <div class="study-type-tabs" role="tablist">
               <button type="button" class="study-type-tab active" data-study-type="normal" id="tab-study-normal">
                 Normal Timer
               </button>
               <button type="button" class="study-type-tab" data-study-type="pomodoro" id="tab-study-pomodoro">
-                Pomodoro (60m / 5m)
+                Pomodoro (60m/5m)
               </button>
             </div>
 
-            <!-- Large Timer Readout -->
             <div class="study-clock-card" id="study-clock-card">
               <div class="study-phase-tag" id="study-phase-tag">WORKING TIME</div>
               <div class="study-big-digits" id="study-big-digits">00:00:00</div>
               <div class="study-total-meta" id="study-total-worked">Session total: 0m worked</div>
             </div>
 
-            <!-- Timer Controls -->
             <div class="study-controls-row">
-              <button type="button" class="btn-study-primary" id="btn-study-start-pause">
-                Start Timer
-              </button>
-              <button type="button" class="btn-study-secondary" id="btn-study-reset" title="Reset current timer">
-                Reset
-              </button>
+              <button type="button" class="btn-study-primary" id="btn-study-start-pause">Start Timer</button>
+              <button type="button" class="btn-study-secondary" id="btn-study-reset" title="Reset current timer">Reset</button>
             </div>
 
-            <!-- Pomodoro Specific Actions (Visible in Pomodoro Mode) -->
             <div class="study-pomo-actions hidden" id="study-pomo-actions">
               <div class="study-pomo-info">
-                <span>🔔 Alerts you to take a <strong>5-minute break</strong> after <strong>1 hour (60m)</strong> of working.</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px" aria-hidden="true">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span>Alerts you to take a <strong>5-minute break</strong> after <strong>1 hour (60m)</strong> of working.</span>
               </div>
               <div style="display:flex;gap:6px;margin-top:8px">
                 <button type="button" class="btn-icon-pill" id="btn-study-skip-phase" style="flex:1;justify-content:center">
                   Switch Work / 5m Break
                 </button>
-                <button type="button" class="btn-icon-pill" id="btn-study-test-alert" style="justify-content:center" title="Preview the 1-hour Pomodoro break alert">
+                <button type="button" class="btn-icon-pill" id="btn-study-test-alert" style="justify-content:center" title="Preview Pomodoro break alert">
                   Test Alert
                 </button>
               </div>
@@ -150,13 +153,12 @@
         </div>
       </div>
 
-      <!-- Right Presence Stack, Auth Button & Sidebar Toggle -->
+      <!-- Right Cluster: Local User Pill & Sign In -->
       <div class="presence-cluster">
         <div class="avatar-stack" id="presence-avatar-stack"></div>
 
-        <!-- Sign In / Create Account Button (Visible when Guest) -->
         <button type="button" class="btn-auth-header" id="btn-auth-trigger" title="Sign in with Google or Create Account">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
             <polyline points="10 17 15 12 10 7"></polyline>
             <line x1="15" y1="12" x2="3" y2="12"></line>
@@ -166,30 +168,27 @@
       </div>
     </header>
 
-    <!-- Main Workspace Split (Left: Full-Height Code Editor | Right: Code::Blocks-Style Stacked Input, Output & Collaborators) -->
+    <!-- Main Workspace Split -->
     <main class="workspace-grid">
-      <!-- Left / Center Editor Column -->
+      <!-- Left: Full-Height Monaco Code Editor -->
       <section class="editor-column">
-        <!-- Multi-File Tabs Header -->
         <div class="tabs-header">
           <div class="file-tabs-list" id="file-tabs-list"></div>
           <div style="display:flex;align-items:center;gap:8px">
-            <button type="button" class="btn-add-tab" id="btn-add-file" title="Create new file tab in room">+</button>
+            <button type="button" class="btn-add-tab" id="btn-add-file" aria-label="Create new file tab" title="Create new file tab in room">+</button>
           </div>
         </div>
 
-        <!-- Observer Mode Banner (Hidden when Editing) -->
         <div class="observer-banner hidden" id="observer-banner">
           <div style="display:flex;align-items:center;gap:8px">
             <strong>Observer Mode (Read-Only):</strong>
-            <span>You are observing live edits like Google Docs View mode. Your cursor color is still visible to peers.</span>
+            <span>You are observing live edits. Your cursor color remains visible to peers.</span>
           </div>
-          <button type="button" class="btn-icon-pill" id="btn-switch-to-editor" style="color:#fde68a;border-color:rgba(245,158,11,0.45)">
+          <button type="button" class="btn-icon-pill" id="btn-switch-to-editor" style="color:#FDE68A;border-color:rgba(245,158,11,0.45)">
             Switch to Editor Mode
           </button>
         </div>
 
-        <!-- Monaco Editor + Live Remote Cursor Overlay (Full Height) -->
         <div class="editor-console-split" id="editor-console-split">
           <div class="monaco-mount-wrap" id="monaco-mount-wrap">
             <div id="monaco-editor-container"></div>
@@ -198,20 +197,20 @@
         </div>
       </section>
 
-      <!-- Vertical Drag Resizer (Editor Column <-> Right Input/Output & Collaborators Column) -->
+      <!-- Vertical Resizer -->
       <div class="pane-resizer-v" id="resizer-sidebar" title="Drag left/right to resize Input & Output column">
         <div class="resizer-grip-v"></div>
       </div>
 
-      <!-- Right Column: Code::Blocks-style Stacked Input (stdin), Compiler Output (stdout/stderr), and Room Collaborators -->
+      <!-- Right Column: Code::Blocks-Style Stacked Input, Output & Room Collaborators -->
       <aside class="collab-sidebar" id="collab-sidebar">
-        <!-- Top Right Pane: Standard Input (stdin) like A.inp in Code::Blocks -->
+        <!-- Top Right: Standard Input (main.inp) -->
         <div class="stdin-pane" id="stdin-pane">
           <div class="cb-pane-tabbar">
-            <div class="cb-pane-tab active">
+            <div class="cb-pane-tab inp-tab">
               <span class="cb-tab-dot inp"></span>
               <span id="stdin-tab-filename">main.inp</span>
-              <span class="cb-tab-sub">Standard Input (stdin)</span>
+              <span class="cb-tab-sub">Standard Input</span>
             </div>
             <span class="per-tab-sync-tag">Per-Tab Sync</span>
           </div>
@@ -219,21 +218,22 @@
             <textarea
               id="stdin-input"
               class="stdin-textarea"
+              aria-label="Standard Input (stdin)"
               placeholder="Enter custom input for cin / input() / Scanner..."
               spellcheck="false"
             >CodeSyncer</textarea>
           </div>
         </div>
 
-        <!-- Horizontal Drag Resizer (Standard Input <-> Compiler Output) -->
+        <!-- Horizontal Resizer (Input <-> Output) -->
         <div class="pane-resizer-h" id="resizer-stdin" title="Drag up/down to resize Standard Input vs Compiler Output">
           <div class="resizer-grip-h"></div>
         </div>
 
-        <!-- Middle/Bottom Right Pane: Compiler Output & Diagnostics like A.out / A.err in Code::Blocks -->
+        <!-- Middle Right: Compiler Output (main.out) -->
         <div class="terminal-drawer" id="terminal-drawer">
           <div class="cb-pane-tabbar">
-            <div class="cb-pane-tab active">
+            <div class="cb-pane-tab out-tab">
               <span class="cb-tab-dot out"></span>
               <span id="stdout-tab-filename">main.out</span>
               <span class="cb-tab-sub">Compiler Output</span>
@@ -248,30 +248,49 @@
           <div class="exec-metrics-bar" id="exec-metrics"></div>
 
           <div class="stdout-pane" id="stdout-pane">
-            <pre id="stdout-output" class="output-pre">Click "Compile & Run" (or press Ctrl+Enter) to compile C++, Python, JavaScript, TypeScript, Java, Rust, Go, or C in real time.</pre>
+            <pre id="stdout-output" class="output-pre">Click "Compile &amp; Run" (or press Ctrl+Enter) to compile C++, Python, JavaScript, TypeScript, Java, Rust, Go, or C in real time.</pre>
             <pre id="stderr-output" class="output-pre stderr"></pre>
             <div id="output-meta-footer" class="output-meta-footer">Multi-language cloud compiler ready.</div>
           </div>
         </div>
 
-        <!-- Horizontal Drag Resizer (Compiler Output <-> Room Collaborators) -->
+        <!-- Horizontal Resizer (Output <-> Collaborators) -->
         <div class="pane-resizer-h sidebar-inner-resizer" id="resizer-terminal" title="Drag up/down to resize Compiler Output vs Room Collaborators">
           <div class="resizer-grip-h"></div>
         </div>
 
-        <!-- Bottom Right Pane: Active Room Collaborators -->
+        <!-- Bottom Right: Active Room Collaborators -->
         <div class="sidebar-section" id="collab-peers-section">
           <div class="sidebar-heading">
             <span>Room Collaborators</span>
-            <span id="participants-count" style="color:var(--accent-emerald)">1 Online</span>
+            <span id="participants-count" style="color:var(--color-accent)">1 Online</span>
           </div>
           <div class="participants-list" id="participants-list"></div>
         </div>
       </aside>
     </main>
+
+    <!-- Bottom Pro IDE Status Bar -->
+    <footer class="ide-statusbar">
+      <div class="statusbar-left">
+        <span class="preview-pill">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          pleaseAC IDE
+        </span>
+        <span class="statusbar-item">Dark Mode (OLED)</span>
+        <span class="statusbar-item">JetBrains Mono + IBM Plex Sans</span>
+      </div>
+      <div class="statusbar-right">
+        <span class="statusbar-item">UTF-8</span>
+        <span class="statusbar-item">Spaces: 2</span>
+        <span class="statusbar-item" style="color:var(--color-accent)">● Live Sync Ready</span>
+      </div>
+    </footer>
   </div>
 
-  <!-- Authentication Modal: Google Sign-In & Create Account / Login -->
+  <!-- Authentication Modal -->
   <div class="modal-backdrop hidden" id="auth-modal">
     <div class="modal-card auth-modal-card">
       <div class="auth-header-row">
@@ -284,19 +303,13 @@
         <button type="button" class="btn-modal-x" id="btn-close-auth-modal" aria-label="Close">&times;</button>
       </div>
 
-      <!-- Auth Tabs: Sign In vs Create Account -->
       <div class="auth-tabs" role="tablist">
-        <button type="button" class="auth-tab active" data-auth-tab="signin" id="tab-btn-signin">
-          Sign In
-        </button>
-        <button type="button" class="auth-tab" data-auth-tab="signup" id="tab-btn-signup">
-          Create Account
-        </button>
+        <button type="button" class="auth-tab active" data-auth-tab="signin" id="tab-btn-signin">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-tab="signup" id="tab-btn-signup">Create Account</button>
       </div>
 
-      <!-- Continue with Google Button -->
       <button type="button" class="btn-google-oauth" id="btn-google-signin">
-        <svg width="18" height="18" viewBox="0 0 48 48">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
           <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
           <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
@@ -305,79 +318,36 @@
         <span>Continue with Google</span>
       </button>
 
-      <!-- Interactive Google Sign-In Drawer -->
       <div class="google-picker-drawer hidden" id="google-picker-drawer">
         <div class="google-picker-header">
           <span>Sign in with your Google Account to <strong>pleaseAC</strong></span>
         </div>
         <div class="google-custom-row">
-          <input
-            type="text"
-            id="google-custom-name"
-            class="form-input"
-            placeholder="Your Display Name (optional for existing accounts)"
-            style="margin-bottom:6px;padding:8px 10px;font-size:12.5px"
-          />
-          <input
-            type="email"
-            id="google-custom-email"
-            class="form-input"
-            placeholder="your.email@gmail.com"
-            style="margin-bottom:6px;padding:8px 10px;font-size:12.5px"
-          />
-          <div style="display:flex;gap:6px">
-            <input
-              type="password"
-              id="google-custom-password"
-              class="form-input"
-              placeholder="Account Password (min 4 chars)"
-              style="padding:8px 10px;font-size:12.5px"
-            />
-            <button type="button" class="btn-google-confirm" id="btn-google-custom-submit">
-              Sign In
-            </button>
-          </div>
+          <input type="text" id="google-custom-name" class="form-input" placeholder="Your Display Name (optional for existing accounts)" style="margin-bottom:6px;padding:8px 10px;font-size:12.5px" />
+          <input type="email" id="google-custom-email" class="form-input" placeholder="yourname@gmail.com" style="margin-bottom:6px;padding:8px 10px;font-size:12.5px" />
+          <input type="password" id="google-custom-password" class="form-input" placeholder="Account Password (min. 4 chars)" style="margin-bottom:8px;padding:8px 10px;font-size:12.5px" />
+          <button type="button" class="btn-primary-lg" id="btn-google-custom-submit" style="width:100%;padding:8px 12px;font-size:12.5px">
+            Verify &amp; Continue with Google
+          </button>
         </div>
       </div>
 
-      <div class="auth-divider">
-        <span>or continue with email</span>
-      </div>
+      <div class="auth-divider"><span>or use email &amp; password</span></div>
 
-      <!-- Email / Password Form -->
       <form id="auth-form">
         <div class="form-group hidden" id="auth-name-group">
           <label class="form-label" for="auth-name-input">Full Name</label>
-          <input
-            type="text"
-            id="auth-name-input"
-            class="form-input"
-            placeholder="e.g. Alex Rivera"
-            maxlength="32"
-          />
+          <input type="text" id="auth-name-input" class="form-input" placeholder="e.g. Alex Rivera" maxlength="32" />
         </div>
 
         <div class="form-group">
           <label class="form-label" for="auth-email-input">Email Address</label>
-          <input
-            type="email"
-            id="auth-email-input"
-            class="form-input"
-            placeholder="you@example.com"
-            required
-          />
+          <input type="email" id="auth-email-input" class="form-input" placeholder="you@example.com" required />
         </div>
 
         <div class="form-group">
           <label class="form-label" for="auth-password-input">Password</label>
-          <input
-            type="password"
-            id="auth-password-input"
-            class="form-input"
-            placeholder="••••••••"
-            minlength="4"
-            required
-          />
+          <input type="password" id="auth-password-input" class="form-input" placeholder="••••••••" minlength="4" required />
         </div>
 
         <div class="form-group hidden" id="auth-color-group">
@@ -387,10 +357,8 @@
 
         <div class="auth-error-msg hidden" id="auth-error-msg"></div>
 
-        <div class="modal-actions" style="margin-top:18px">
-          <button type="submit" class="btn-primary-lg" id="btn-auth-submit">
-            Sign In to pleaseAC
-          </button>
+        <div class="modal-actions" style="margin-top:16px">
+          <button type="submit" class="btn-primary-lg" id="btn-auth-submit">Sign In to pleaseAC</button>
         </div>
       </form>
     </div>
@@ -402,16 +370,13 @@
       <div class="auth-header-row">
         <div>
           <h2 class="modal-title">Room &amp; Collaborator Settings</h2>
-          <p class="modal-subtitle">
-            Customize your display name, Google Docs-style cursor color, or switch rooms.
-          </p>
+          <p class="modal-subtitle">Customize your display name, cursor color, or switch rooms.</p>
         </div>
         <button type="button" class="btn-modal-x" id="btn-close-modal" aria-label="Close">&times;</button>
       </div>
 
-      <!-- Current Account Status Card -->
       <div class="account-status-banner" id="profile-account-banner">
-        <div id="profile-account-summary">Playing as Guest</div>
+        <div id="profile-account-summary">Collaborating as Guest</div>
         <button type="button" class="btn-icon-pill" id="btn-profile-auth-action">Sign In</button>
       </div>
 
@@ -419,29 +384,14 @@
         <div class="form-group">
           <label class="form-label" for="modal-room-code">Room Code (Create or Join)</label>
           <div style="display:flex;gap:8px">
-            <input
-              type="text"
-              id="modal-room-code"
-              class="form-input"
-              style="font-family:var(--font-mono);font-weight:700;text-transform:uppercase"
-              required
-            />
-            <button type="button" class="btn-secondary-lg" id="btn-generate-new-room" title="Generate a fresh random room ID">
-              New ID
-            </button>
+            <input type="text" id="modal-room-code" class="form-input" style="font-family:var(--font-mono);font-weight:700;text-transform:uppercase" required />
+            <button type="button" class="btn-secondary-lg" id="btn-generate-new-room" title="Generate a fresh random room ID">New ID</button>
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="modal-user-name">Your Display Name</label>
-          <input
-            type="text"
-            id="modal-user-name"
-            class="form-input"
-            placeholder="e.g. Alex Rivera"
-            maxlength="28"
-            required
-          />
+          <input type="text" id="modal-user-name" class="form-input" placeholder="e.g. Alex Rivera" maxlength="28" required />
         </div>
 
         <div class="form-group">
@@ -473,14 +423,7 @@
       <form id="file-tab-form">
         <div class="form-group">
           <label class="form-label" for="file-tab-name-input">File Name</label>
-          <input
-            type="text"
-            id="file-tab-name-input"
-            class="form-input"
-            placeholder="e.g. problem_a.cpp or helper.py"
-            maxlength="48"
-            required
-          />
+          <input type="text" id="file-tab-name-input" class="form-input" placeholder="e.g. problem_a.cpp or helper.py" maxlength="48" required />
         </div>
 
         <div class="form-group" id="file-tab-lang-group">
@@ -501,22 +444,26 @@
   <!-- Pomodoro 1-Hour Complete / 5-Minute Break Alert Modal -->
   <div class="modal-backdrop hidden" id="pomodoro-break-modal">
     <div class="modal-card pomo-alert-card">
-      <div class="pomo-alert-icon">☕</div>
+      <div class="pomo-alert-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+          <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+          <line x1="6" y1="1" x2="6" y2="4"></line>
+          <line x1="10" y1="1" x2="10" y2="4"></line>
+          <line x1="14" y1="1" x2="14" y2="4"></line>
+        </svg>
+      </div>
       <h2 class="modal-title" id="pomo-alert-title">Time for a 5-Minute Break!</h2>
       <p class="modal-subtitle" id="pomo-alert-message">
-        You've been working for <strong>1 full hour (60 minutes)</strong> in Study Mode. Step back, stretch, and rest your eyes for 5 minutes!
+        You've been working for <strong>1 full hour (60 minutes)</strong> in Study Mode. Step back, stretch, and rest your eyes for 5 minutes.
       </p>
       <div class="pomo-break-countdown-box">
         <span class="pomo-break-label">BREAK TIMER</span>
         <span class="pomo-break-digits" id="pomo-modal-countdown">05:00</span>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn-secondary-lg" id="btn-pomo-skip-break">
-          Skip Break &amp; Work
-        </button>
-        <button type="button" class="btn-primary-lg" id="btn-pomo-start-break" style="background:linear-gradient(135deg,#10b981 0%,#059669 100%)">
-          Start 5-Min Break
-        </button>
+        <button type="button" class="btn-secondary-lg" id="btn-pomo-skip-break">Skip Break &amp; Work</button>
+        <button type="button" class="btn-primary-lg" id="btn-pomo-start-break">Start 5-Min Break</button>
       </div>
     </div>
   </div>
@@ -524,9 +471,7 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toast-container"></div>
 
-  <!-- MQTT over WebSockets Client for Instant Cross-Device Real-Time Sync -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
-  <!-- Monaco Editor AMD Loader -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs/loader.min.js"></script>
   <script type="module" src="/js/app.js"></script>
 </body>
